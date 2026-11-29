@@ -18,4 +18,38 @@
       <form><sheet string="Sales Analysis Report"><group><group><field name="name"/><field name="partner_id"/><field name="pricelist_id"/><field name="user_id"/><field name="analytic_account_id"/><field name="campaign_id"/><field name="source_id"/><field name="country_id"/><field name="partner_zip"/><field name="order_reference"/><field name="product_id"/><field name="product_uom"/><field name="qty_to_deliver"/><field name="qty_to_invoice"/><field name="price_subtotal"/><field name="untaxed_amount_to_invoice"/><field name="weight"/><field name="discount"/><field name="nbr"/><field name="warehouse_id"/><field name="is_abandoned_cart"/></group><group><field name="date"/><field name="company_id"/><field name="team_id"/><field name="state"/><field name="invoice_status"/><field name="medium_id"/><field name="commercial_partner_id"/><field name="industry_id"/><field name="state_id"/><field name="categ_id"/><field name="product_tmpl_id"/><field name="product_uom_qty"/><field name="qty_delivered"/><field name="qty_invoiced"/><field name="price_total"/><field name="untaxed_amount_invoiced"/><field name="volume"/><field name="discount_amount"/><field name="currency_id"/><field name="website_id"/></group></group><group><separator/></group></sheet></form>
     </field>
   </record>
+
+  <!-- Ported from Clear-DB Studio: view order of Sales Teams / Sales Analysis By Salespersons -->
+  <record id="action_crm_team_sales_view_tree" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sales_team.crm_team_action_sales"/>
+    <field name="view_mode">tree</field>
+    <field name="sequence">0</field>
+  </record>
+  <record id="action_crm_team_sales_view_kanban" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sales_team.crm_team_action_sales"/>
+    <field name="view_mode">kanban</field>
+    <field name="sequence">1</field>
+  </record>
+  <record id="action_crm_team_sales_view_form" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sales_team.crm_team_action_sales"/>
+    <field name="view_mode">form</field>
+    <field name="sequence">2</field>
+  </record>
+  <record id="action_order_report_salesperson_view_graph" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sale.action_order_report_salesperson"/>
+    <field name="view_mode">graph</field>
+    <field name="sequence">0</field>
+    <field name="view_id" ref="sale.sale_report_graph_bar"/>
+  </record>
+  <record id="action_order_report_salesperson_view_pivot" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sale.action_order_report_salesperson"/>
+    <field name="view_mode">pivot</field>
+    <field name="sequence">1</field>
+  </record>
+  <record id="action_order_report_salesperson_view_form" model="ir.actions.act_window.view">
+    <field name="act_window_id" ref="sale.action_order_report_salesperson"/>
+    <field name="view_mode">form</field>
+    <field name="sequence">2</field>
+  </record>
+
 </odoo>
