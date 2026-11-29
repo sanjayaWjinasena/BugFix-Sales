@@ -319,7 +319,7 @@ if (record.quotation_type == 'Repair'
 if record.create_uid:
   tag_rule = env['account.analytic.distribution.model'].sudo().search(
     [('partner_id.user_id', '=', record.create_uid.id)], limit=1)
-  target = tag_rule.x_studio_user_mandatory if tag_rule else False
+  target = tag_rule.user_mandatory if tag_rule else False
   if record.account_mandatory != target:
     record.write({'account_mandatory': target})
 ]]></field>
@@ -1231,11 +1231,11 @@ record.write({'pr_cost_updated':True})
     <field name="usage">base_automation</field>
     <field name="binding_view_types">list,form</field>
     <field name="code"><![CDATA[project_task = env['project.task'].search([('id', '=', record.task_id.id)],limit=1)  
-if project:
+if project_task:
   record['project_start_date'] = project_task.sale_order_id.project_start_date
   record['project_end_date'] = project_task.sale_order_id.project_end_date
   record['warehouse_id'] = project_task.sale_order_id.warehouse_id.id
-  record['x_studio_update_with_main_so'] = True
+  record['update_with_main_so'] = True
 
   
 

@@ -453,6 +453,9 @@ class SaleOrder(models.Model):
     # Dates (2) ------------------------------------------------------------
     project_end_date = fields.Date()
     project_start_date = fields.Date()
+    # Ticked by "PROJ - Update with Main SO" once a project order took the project
+    # dates and warehouse of its task's main order (never created on the database).
+    update_with_main_so = fields.Boolean(string="Update with Main SO", copy=False)
 
     # Floats (2) -----------------------------------------------------------
     customer_bank_guarantee = fields.Float(string="Customer BG Amount")
