@@ -43,15 +43,18 @@
     <field name="mode">primary</field>
     <field name="arch" type="xml">
       <form>
-        <header>  
-          
-          
+        <header>
+          <!-- Clear-DB buttons (actions 1207/1208), dropped in the port (bug sheet Imports row 17, 3/Nov). -->
+          <button type="action" name="%(BugFix-Sales.action_imp_copy_charges_to_delivery_terms)d" string="Copy Charges" class="btn-primary" invisible="copied == True"/>
+          <button type="action" name="%(BugFix-Sales.action_imp_clear_charges_from_delivery_terms)d" string="Clear Charges" class="btn-primary" invisible="copied == False"/>
         </header>
         <header/>
         <header/>
         <sheet string="Delivery Terms">
           <widget name="web_ribbon" text="Archived" bg_color="bg-danger" invisible="active == True"/>
           <field name="active" invisible="1"/>
+          <!-- Read by the header buttons; BugFix-Purchase's customization adds it too, but it loads later. -->
+          <field name="copied" invisible="1"/>
           <div class="oe_title">
                       <h1>
                           <field name="name" required="1" placeholder="Name..."/>

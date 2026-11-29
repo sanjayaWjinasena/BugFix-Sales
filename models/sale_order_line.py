@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class SaleOrderLine(models.Model):
@@ -21,7 +21,7 @@ class SaleOrderLine(models.Model):
     main_project_2 = fields.Many2one("project.project", readonly=True)
     main_project_no = fields.Many2one("project.project", readonly=True, store=False)
     many2one_field_btM1W = fields.Many2one("mrp.production", string="Production Order")
-    margin_exceed = fields.Boolean(readonly=True, store=False)
+    margin_exceed = fields.Boolean(compute="_compute_margin_exceed")
     over_commission = fields.Boolean()
     pr_created = fields.Boolean(string="PR Created")
     price_confirmed = fields.Boolean()
@@ -90,3 +90,39 @@ class SaleOrderLine(models.Model):
     count_1 = fields.Integer(
         string="Re-estimate Instance",
     )
+
+    # Bug sheet Sales row 9 (4/Nov): a low-margin line never asked for margin
+    # approval, because the field was declared here without the compute Clear-DB
+    # has (minimum_sales_margin_seed skips Python-declared fields). Clear-DB's
+    # formula, unchanged, value_1 / value_2 quirk included.
+    @api.depends(
+        "product_id",
+        "product_id.standard_price",
+        "product_uom_qty",
+        "price_subtotal",
+        "commission",
+        "quotation_type",
+    )
+    def _compute_margin_exceed(self):
+        for record in self:
+            exceeded = False
+            if (
+                record.product_id
+                and record.quotation_type != "Project"
+                and record.product_uom_qty
+                and record.product_uom_qty > 0
+            ):
+                commission = record.price_subtotal * (record.commission / 100)
+                value_1 = (
+                    record.price_subtotal / record.product_uom_qty
+                    - commission
+                    - record.product_id.standard_price
+                )
+                value_2 = record.price_subtotal / record.product_uom_qty - commission
+                if value_2 > 0:
+                    net_margin = (value_1 / value_2) * 100
+                    if net_margin and net_margin < (
+                        record.company_id.minimum_sales_margin_ or 0.0
+                    ):
+                        exceeded = True
+            record.margin_exceed = exceeded
