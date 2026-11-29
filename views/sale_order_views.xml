@@ -26,24 +26,10 @@
     <field name="domain">[('task_id', '=', active_id)]</field>
     <field name="context">{'search_default_task_id': active_id,'default_task_id': active_id}</field>
   </record>
-  <record id="aw_f4_sale_order_sales_orders_1" model="ir.actions.act_window">
-    <field name="name">Sales orders</field>
-    <field name="res_model">sale.order</field>
-    <field name="view_mode">tree,form</field>
-    <field name="domain">[('x_studio_related_field_f6P0a', '=', active_id)]</field>
-    <field name="context">{'search_default_x_studio_related_field_f6P0a': active_id,'default_x_studio_related_field_f6P0a': active_id}</field>
-  </record>
   <record id="aw_f4_sale_order_ss" model="ir.actions.act_window">
     <field name="name">SS</field>
     <field name="res_model">sale.order</field>
     <field name="view_mode">kanban,tree,form,calendar,pivot,graph,activity</field>
-  </record>
-  <record id="action_sales_orders" model="ir.actions.act_window">
-    <field name="name">Sales orders</field>
-    <field name="res_model">sale.order</field>
-    <field name="view_mode">tree,form</field>
-    <field name="domain">[('x_studio_related_field_f6P0a', '=', active_id)]</field>
-    <field name="context">{'search_default_x_studio_related_field_f6P0a': active_id,'default_x_studio_related_field_f6P0a': active_id}</field>
   </record>
   <record id="action_sale_order" model="ir.actions.act_window">
     <field name="name">sale.order</field>
@@ -1086,13 +1072,6 @@
     <field name="view_mode">tree,form</field>
     <field name="domain">[('task_id', '=', active_id)]</field>
     <field name="context">{'search_default_task_id': active_id,'default_task_id': active_id}</field>
-  </record>
-  <record id="action_sales_orders" model="ir.actions.act_window">
-    <field name="name">Sales orders</field>
-    <field name="res_model">sale.order</field>
-    <field name="view_mode">tree,form</field>
-    <field name="domain">[('x_studio_related_field_f6P0a', '=', active_id)]</field>
-    <field name="context">{'search_default_x_studio_related_field_f6P0a': active_id,'default_x_studio_related_field_f6P0a': active_id}</field>
   </record>
   <record id="action_ss" model="ir.actions.act_window">
     <field name="name">SS</field>
