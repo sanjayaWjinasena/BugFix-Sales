@@ -16,7 +16,7 @@ class ResConfigSettings(models.TransientModel):
         writes to ir.config_parameter.
 
     No get_values / set_values override needed. Field names match the
-    legacy x_studio_* names on both res.company and the old Studio
+    legacy Studio names on both res.company and the old Studio
     catalogue model, so view arch and consumer code that already
     references either place keeps working with zero changes.
 

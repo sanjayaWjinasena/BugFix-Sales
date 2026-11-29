@@ -24,8 +24,8 @@
               name="_seed_ir_config_parameter_defaults"/> -->
     <!-- v22 cutover: surgically rewrite every Studio Python reader of
          env['minimum_sales_margin'].search(...) so it reads the
-         new res.company proxy fields (env.company.x_studio_* /
-         record.company_id.x_studio_*). Because the proxy fields
+         new res.company proxy fields (env.company.<field> /
+         record.company_id.<field>). Because the proxy fields
          keep the same names as the old catalogue model's, every
          downstream field access on the fetched variable keeps
          working verbatim; only the fetch line changes. Idempotent

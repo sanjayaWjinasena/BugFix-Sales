@@ -124,7 +124,7 @@
     #     all match a standard-owned Odoo action) - safely skipped
     #   * 5 look-alikes with distinct domains/contexts - SHIPPED
     #     (e.g. "Sales Orders" on [task_id=active_id],
-    #     "Customers"/"Vendors" on x_studio_group filters)
+    #     "Customers"/"Vendors" on group filters)
     #   * 24 truly-new (no name-match on target) - SHIPPED
     # New file: data/window_actions.xml.
     # Window actions: 2/133 -> 31/133 = 23% shipped (100% effective

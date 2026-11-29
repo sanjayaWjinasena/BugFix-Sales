@@ -527,7 +527,7 @@ class MinimumSalesMarginSeed(models.AbstractModel):
         The old catalogue rows are NOT touched. Studio server actions
         that still read env['minimum_sales_margin'].search(...) keep
         seeing the values they saw before the upgrade; those readers
-        get migrated to env.company.x_studio_* in follow-up commits
+        get migrated to env.company.<field> in follow-up commits
         (they'll go stale relative to ir.config_parameter after the
         first Settings edit, per the accepted cutover plan).
 

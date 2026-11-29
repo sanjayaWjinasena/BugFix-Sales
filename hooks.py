@@ -1,6 +1,6 @@
 """Post-install cleanup hook for BugFix-Sales.
 
-Once the 34 x_studio_* fields ported in v30-v31 have Python declarations
+Once the 34 Studio fields ported in v30-v31 have Python declarations
 here, the `studio_customization` ir.model.data (xmlid) rows that used to
 own them are pure duplicate metadata. This hook removes those redundant
 xmlids so `ir.model.fields.modules` no longer reads
@@ -50,7 +50,6 @@ _PORTED_SALE_FIELDS = (
     "project_no",
     "main_project_no",
     # v33
-    "x_studio_",  # boolean, funky name kept verbatim
     "approval_request_sent",
     "authorized_repair_user",
     # v37 — needed by Fix-repair's related= chain on project.task
@@ -116,7 +115,7 @@ def strip_studio_xmlids_for_ported_fields(env):
 
     _logger.info(
         "BugFix-Sales: unlinking %d studio_customization xmlids for the "
-        "x_studio_* fields now owned by BugFix-Sales.",
+        "Studio fields now owned by BugFix-Sales.",
         len(stale),
     )
     stale.unlink()

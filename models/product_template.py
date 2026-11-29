@@ -4,7 +4,7 @@ from odoo import fields, models
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
-    # ---- Studio-ported x_studio_* fields (v0.1.0.58) ----
+    # ---- Studio-ported fields (v0.1.0.58) ----
     binary_field_lN2B8 = fields.Binary(string="New File")
     binary_field_lN2B8_filename = fields.Char(string="Filename for binary_field_lN2B8")
     category_id = fields.Integer(string="Category ID")

@@ -201,7 +201,7 @@
 
         <!--1.2.10 Margin Control in Sales Orders (Slice G, v0.1.0.124).
              Ported from CDB view 2304. Fields on Dev are margin_exceed /
-             _approved / _approval_request_sent (NOT x_studio_over_margin_* — that
+             _approved / _approval_request_sent (NOT an over_margin_* field — that
              prefix guess was wrong; verified via fields_get on Dev before shipping).
              Details button (1517) uses btn-secondary and opens Item Over Margin
              list modal. Reuses valid_order_lines / clear_free_items / expired /

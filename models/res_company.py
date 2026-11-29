@@ -46,7 +46,7 @@ class ResCompany(models.Model):
     the seeded row values — they'll go stale relative to the
     ir.config_parameter source-of-truth after the first Settings edit,
     but that's the accepted cutover point. Each remaining consumer
-    gets migrated to env.company.x_studio_* in follow-up commits.
+    gets migrated to env.company.<field> in follow-up commits.
     """
 
     _inherit = "res.company"

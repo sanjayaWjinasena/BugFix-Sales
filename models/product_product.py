@@ -4,7 +4,7 @@ from odoo import fields, models
 class ProductProduct(models.Model):
     _inherit = "product.product"
 
-    # ---- Studio-ported x_studio_* fields (v0.1.0.58) ---- v17.0.1.0.171: template
+    # ---- Studio-ported fields (v0.1.0.58) ---- v17.0.1.0.171: template
     # fields (Tariff Code, Internal Product Type, Maximum Discount %, Sub-Contract, Melt
     # Item, Clean, ...) are no longer redeclared here. On Clear-DB the variant reads
     # them from its template (_inherits); a separate stored copy left them empty on

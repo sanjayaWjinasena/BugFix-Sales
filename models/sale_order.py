@@ -30,7 +30,7 @@ _REQUIRED_ON_SALES_CONFIRM = (
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
-    # ---- Studio-ported x_studio_* fields ----
+    # ---- Studio-ported fields ----
     many2one_field_KjdJ3 = fields.Many2one(
         "account.budget.post", string="Budgetary Position"
     )
@@ -257,12 +257,8 @@ class SaleOrder(models.Model):
         "project.project",
     )
     # --- v33 additions ------------------------------------------------------
-    # Junk-named Studio artefact — a boolean literally named "x_studio_"
-    # (with a trailing underscore). Kept verbatim to preserve any data
-    # on live records.
-    x_studio_ = fields.Boolean(
-        string="Test Field",
-    )
+    # (The Studio "Test Field", a boolean named with the bare Studio prefix, was
+    # removed in 17.0.1.0.178: True on no order; Odoo drops the column.)
     approval_request_sent = fields.Boolean()
     authorized_repair_user = fields.Boolean(
         readonly=True,

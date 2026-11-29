@@ -4,7 +4,7 @@ from odoo import api, fields, models
 class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
-    # ---- Studio-ported x_studio_* fields ----
+    # ---- Studio-ported fields ----
     category = fields.Many2one("project_category")
     category_name = fields.Char(readonly=True)
     clear_free_items = fields.Boolean()
