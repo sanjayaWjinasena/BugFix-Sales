@@ -173,14 +173,14 @@ class SaleOrder(models.Model):
     )
     sales_locked = fields.Boolean(string="Locked")
     unlocked = fields.Boolean()
-    expired = fields.Boolean()
+    expired = fields.Boolean(compute="_compute_expired")
     expiry_date = fields.Date(
         string="Bank Guarantee Expiration Date",
         related="partner_id.expiry_date",
         store=True,
     )
     # --- Confirm-time gates -------------------------------------------------
-    price_not_confirmed = fields.Boolean()
+    price_not_confirmed = fields.Boolean(compute="_compute_project_line_gates")
     valid_order_lines = fields.Boolean(
         compute="_compute_valid_order_lines",
         store=True,
@@ -229,6 +229,143 @@ class SaleOrder(models.Model):
                 rec.company_id.sales_order_validity or 0 if rec.company_id else 0
             )
 
+    # --- Gates and helpers ported from the Clear-DB Studio computes ------------
+    # On ISO they were plain fields, always False/empty, so the Confirm button and
+    # the approval / detail buttons that read them never closed. All non-stored, as
+    # on Clear-DB, so they are fresh on every read.
+
+    @api.depends("quotation_type", "validity_date")
+    @api.depends_context("tz")
+    def _compute_expired(self):
+        # Clear-DB: a non-Project quotation whose validity date has passed.
+        # No validity date = not expired (Clear-DB would fail comparing None).
+        today = fields.Date.context_today(self)
+        for rec in self:
+            rec.expired = bool(
+                rec.quotation_type != "Project"
+                and rec.validity_date
+                and rec.validity_date < today
+            )
+
+    @api.depends(
+        "quotation_type",
+        "order_line.display_type",
+        "order_line.price_confirmed",
+        "order_line.product_status",
+        "order_line.inventory_shortage",
+        "order_line.sub_contract",
+    )
+    def _compute_project_line_gates(self):
+        """Project-quotation gates read by the Confirm / Create PR / Update RFQ
+        Cost buttons (Fix-repair builds the Confirm rule from them)."""
+        for rec in self:
+            lines = rec.order_line.filtered(lambda line: not line.display_type)
+            project = rec.quotation_type == "Project"
+            # Clear-DB only looked at the last line (its loop overwrote the
+            # result); the gate means "every line price is confirmed".
+            rec.price_not_confirmed = project and any(
+                not line.price_confirmed for line in lines
+            )
+            rec.new_item_from_project = project and any(
+                line.product_status == "New Item" for line in lines
+            )
+            rec.sub_contract = project and any(lines.mapped("sub_contract"))
+            rec.inventory_short = project and any(
+                line.inventory_shortage > 0 or line.sub_contract for line in lines
+            )
+
+    @api.depends(
+        "partner_id",
+        "partner_invoice_id.credit",
+        "partner_invoice_id.credit_limit",
+        "amount_total",
+        "order_payment_method",
+        "credit_limit_approved",
+    )
+    def _compute_credit_limit_validation(self):
+        # Credit customer whose open balance plus this order passes the limit.
+        for rec in self:
+            partner = rec.partner_invoice_id
+            rec.credit_limit_validation = bool(
+                not rec.credit_limit_approved
+                and rec.partner_id
+                and rec.order_payment_method == "Credit"
+                and partner.credit + rec.amount_total > partner.credit_limit
+            )
+
+    @api.depends("order_line.clear_free_items")
+    def _compute_clear_free_items(self):
+        # Read by "SLS - Validate Sales", which then removes the free reward lines.
+        for rec in self:
+            rec.clear_free_items = any(rec.order_line.mapped("clear_free_items"))
+
+    @api.depends("quotation_type", "project_no")
+    def _compute_main_project_no(self):
+        # Clear-DB also filled main_project_2 here when empty; that side effect is
+        # left out (a compute must not write other fields).
+        projects = self.env["project.project"]
+        for rec in self:
+            project = projects
+            if rec.quotation_type == "Project":
+                project = rec.project_no
+                if not project and rec.id:
+                    project = projects.search([("sale_order_id", "=", rec.id)], limit=1)
+            rec.main_project_no = project
+
+    @api.depends(
+        "quotation_type",
+        "warehouse_id",
+        "order_line.product_template_id",
+        "order_line.product_uom_qty",
+    )
+    def _compute_transfer_inventory_ok(self):
+        """Repair quotations: True when an item is NOT available - in a supplying
+        warehouse whose resupply route feeds this warehouse, or, without resupply
+        warehouses, in this warehouse's stock. Clear-DB's logic (one quant holding
+        the full ordered quantity of the item), minus its debug records."""
+        quants = self.env["stock.quant"].sudo()
+
+        def in_stock(template, location, qty):
+            return bool(
+                quants.search_count(
+                    [
+                        ("product_tmpl_id", "=", template.id),
+                        ("location_id", "=", location.id),
+                        ("quantity", ">=", qty),
+                    ],
+                    limit=1,
+                )
+            )
+
+        for rec in self:
+            short = False
+            warehouse = rec.warehouse_id
+            if rec.quotation_type == "Repair" and warehouse:
+                lines = rec.order_line.filtered("product_template_id")
+                ordered = {}
+                for line in lines:
+                    tmpl = line.product_template_id
+                    ordered[tmpl] = ordered.get(tmpl, 0.0) + line.product_uom_qty
+                if warehouse.resupply_wh_ids:
+                    for supplier in warehouse.resupply_wh_ids:
+                        for line in lines:
+                            tmpl = line.product_template_id
+                            for route in tmpl.route_ids:
+                                if (
+                                    route.supplier_wh_id == supplier
+                                    and route.supplied_wh_id == warehouse
+                                    and not in_stock(
+                                        tmpl, supplier.lot_stock_id, ordered[tmpl]
+                                    )
+                                ):
+                                    short = True
+                else:
+                    for line in lines:
+                        tmpl = line.product_template_id
+                        if not in_stock(tmpl, warehouse.lot_stock_id, ordered[tmpl]):
+                            short = True
+            rec.transfer_inventory_ok = short
+
     # --- Re-estimate request tracker ---------------------------------------
     re_estimate_request_count = fields.Boolean(
         string="Re-estimate Request Count (bool)",
@@ -243,9 +380,10 @@ class SaleOrder(models.Model):
     account_mandatory = fields.Boolean()
     new_item_from_project = fields.Boolean(
         string="New Item from Project",
+        compute="_compute_project_line_gates",
     )
     guarantee_status = fields.Char()
-    inventory_short = fields.Boolean()
+    inventory_short = fields.Boolean(compute="_compute_project_line_gates")
     # --- Project link -------------------------------------------------------
     project_no = fields.Many2one(
         "project.project",
@@ -255,6 +393,7 @@ class SaleOrder(models.Model):
     )
     main_project_no = fields.Many2one(
         "project.project",
+        compute="_compute_main_project_no",
     )
     # --- v33 additions ------------------------------------------------------
     # (The Studio "Test Field", a boolean named with the bare Studio prefix, was
@@ -389,8 +528,8 @@ class SaleOrder(models.Model):
     )
     bg_sent = fields.Boolean(string="BG Sent")
     cancelled = fields.Boolean()
-    clear_free_items = fields.Boolean()
-    credit_limit_validation = fields.Boolean()
+    clear_free_items = fields.Boolean(compute="_compute_clear_free_items")
+    credit_limit_validation = fields.Boolean(compute="_compute_credit_limit_validation")
     fsm_done = fields.Boolean(string="FSM Done")
     fully_paid = fields.Boolean()
     grant_temporary_credit = fields.Boolean()
@@ -406,12 +545,15 @@ class SaleOrder(models.Model):
     project_item_request_sent = fields.Boolean()
     rug_request_sent = fields.Boolean(string="RUG Request Sent")
     sell_and_win = fields.Boolean(string="Sell and Win")
-    sub_contract = fields.Boolean()
+    sub_contract = fields.Boolean(compute="_compute_project_line_gates")
     tem_credit_approval_request_sent = fields.Boolean(
         string="Temporary Credit Approval Request Sent"
     )
     temporary_credit_approved = fields.Boolean()
-    transfer_inventory_ok = fields.Boolean(string="Transfer Inventory OK")
+    # True when stock is NOT enough (Clear-DB label "Transfer Inventory Not OK").
+    transfer_inventory_ok = fields.Boolean(
+        string="Transfer Inventory OK", compute="_compute_transfer_inventory_ok"
+    )
     # Compute (unstored) — True if the SO has at least one order line.
     # Matches CDB compute: iterate rec.order_line, val=True if any.
     valid_order_lines_for_projects = fields.Boolean(
