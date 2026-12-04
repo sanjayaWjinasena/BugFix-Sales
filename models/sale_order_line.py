@@ -19,7 +19,9 @@ class SaleOrderLine(models.Model):
     inventory_shortage = fields.Float()
     invt_status = fields.Boolean(string="Invt. Status")
     main_project_2 = fields.Many2one("project.project", readonly=True)
-    main_project_no = fields.Many2one("project.project", readonly=True, store=False)
+    main_project_no = fields.Many2one(
+        "project.project", readonly=True, store=False, compute="_compute_studio_info"
+    )
     many2one_field_btM1W = fields.Many2one("mrp.production", string="Production Order")
     margin_exceed = fields.Boolean(compute="_compute_margin_exceed")
     over_commission = fields.Boolean()
@@ -36,6 +38,7 @@ class SaleOrderLine(models.Model):
         ],
         readonly=True,
         store=False,
+        compute="_compute_studio_info",
     )
     production_completed = fields.Boolean()
     project_no = fields.Many2one("project.project", readonly=True)
@@ -57,9 +60,14 @@ class SaleOrderLine(models.Model):
     req_qty = fields.Integer(string="Req. Qty")
     rug_confirmed = fields.Boolean(string="RUG Confirmed", readonly=True)
     sales_report_type = fields.Many2one("sales_report_type")
-    sub_contract = fields.Boolean(string="Sub-Contract", readonly=True, store=False)
+    sub_contract = fields.Boolean(
+        string="Sub-Contract",
+        readonly=True,
+        store=False,
+        compute="_compute_studio_info",
+    )
     total = fields.Char(store=False)
-    trans_type = fields.Char(readonly=True, store=False)
+    trans_type = fields.Char(readonly=True, store=False, compute="_compute_studio_info")
     unlocked = fields.Boolean(readonly=True)
     sales_warehouse_id = fields.Many2one("stock.warehouse", string="Warehouse")
     # ---- End Studio-ported ----
@@ -90,6 +98,34 @@ class SaleOrderLine(models.Model):
     count_1 = fields.Integer(
         string="Re-estimate Instance",
     )
+
+    # Line helpers ported from the Clear-DB Studio computes / related fields (plain,
+    # always-empty fields on ISO). Product Status feeds the order's "New Item from
+    # Project" gate and Sub-Contract its "Inventory Short" gate.
+    @api.depends(
+        "order_id.quotation_type",
+        "order_id.main_project_no",
+        "product_id",
+        "product_id.item_approved",
+        "product_id.categ_id",
+    )
+    def _compute_studio_info(self):
+        has_service_to_purchase = (
+            "service_to_purchase" in self.env["product.product"]._fields
+        )
+        for line in self:
+            product = line.product_id
+            status = "Blank"
+            # Clear-DB read the line's own quotation type, a stored copy of the
+            # order's; the order's value is read directly here.
+            if line.order_id.quotation_type == "Project" and product:
+                status = "Existing Item" if product.item_approved else "New Item"
+            line.product_status = status
+            line.trans_type = product.categ_id.display_name or False
+            line.main_project_no = line.order_id.main_project_no
+            line.sub_contract = bool(
+                has_service_to_purchase and product.service_to_purchase
+            )
 
     # Bug sheet Sales row 9 (4/Nov): a low-margin line never asked for margin
     # approval, because the field was declared here without the compute Clear-DB
