@@ -2,7 +2,7 @@
     # upgrade-testing branch: data files below are commented out - this branch installs
     # functions only, no data is seeded.
     "name": "Jinasena : Module : Sales",
-    "version": "17.0.1.0.181",
+    "version": "17.0.1.0.182",
     "summary": "Bug fixes and enhancements for the Sales workflow",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",
     "category": "Sales",
@@ -234,7 +234,6 @@
         "BugFix-Approvals",  # group refs in CSV / automations
         # res.partner.customer_group / _vendor_group
         "studio_usermodel_migration",
-        "seed_master_data_and_settings",  # company_jinasena_pvt_ltd ref
     ],
     "post_init_hook": "post_init_hook",
     # v47: bulk-port of remaining Studio artifacts via
