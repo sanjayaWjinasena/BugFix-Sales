@@ -38,9 +38,11 @@ class ProductTemplate(models.Model):
     # form's "Approve Item" / "Request Item Approval" buttons. Clear-DB also wrote the
     # template's own item_approved / item_approval_request_sent from here; that
     # side effect is left out (a compute must not write other fields).
+    # product_variant_ids, not product_variant_id: the latter is not searchable, so Odoo
+    # could not build the recompute triggers ("should be searchable" warning).
     @api.depends(
-        "product_variant_id.item_approved",
-        "product_variant_id.item_approval_request_sent",
+        "product_variant_ids.item_approved",
+        "product_variant_ids.item_approval_request_sent",
     )
     def _compute_item_approval_prod(self):
         for template in self:
