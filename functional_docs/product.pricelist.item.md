@@ -6,7 +6,7 @@
 
 *Extends a model created by `product`.* Python: `models/product_pricelist.py`.
 
-Other repos that use this model: `server action BugFix-Accounting.sa_f5_x_sales_report_model_srm_rpt_costing_work_sheet` (BugFix-Accounting)<br>`server action BugFix-Accounting.server_action_2490_srm_rpt_costing_work_sheet` (BugFix-Accounting)
+Other repos that use this model: `server action BugFix-Accounting.action_sales_report_model_srm_rpt_costing_work_sheet` (BugFix-Accounting)<br>`server action BugFix-Accounting.action_srm_rpt_costing_work_sheet` (BugFix-Accounting)
 
 **Summary:**
 
@@ -18,4 +18,4 @@ This repo adds a single Price Confirmed checkbox to pricelist rules. It is not u
 
 | Field | Label | Type | Function | How it gets its value | Depends on | Used by |
 |---|---|---|---|---|---|---|
-| `x_studio_price_confirmed` | Price Confirmed | boolean | Checkbox on a pricelist rule indicating the price is confirmed. Not used by any view or logic in this repo. | stored |  |  |
+| `price_confirmed` | Price Confirmed | boolean | Checkbox on a pricelist rule indicating the price is confirmed. Not used by any view or logic in this repo. | stored |  |  |
