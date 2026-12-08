@@ -159,14 +159,14 @@ if record.commission < 0.00:
   re_wh = False
   status = True 
   if record.product_status != 'Blank':
-    so_loc = env['stock.warehouse'].search([('id', '=', record.warehouse_id.id)],limit=1)
+    so_loc = env['stock.warehouse'].sudo().search([('id', '=', record.warehouse_id.id)],limit=1)
     if so_loc:
       for sup_lines in so_loc.resupply_wh_ids:
-        for routes in record.product_template_id.route_ids:
+        for routes in record.product_template_id.sudo().route_ids:
           if routes.supplier_wh_id:
             if routes.supplier_wh_id.id == sup_lines.id:
               if routes.supplied_wh_id.id == record.warehouse_id.id:
-                onhand = env['stock.quant'].search([('product_tmpl_id', '=', record.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
+                onhand = env['stock.quant'].sudo().search([('product_tmpl_id', '=', record.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
                 if onhand:
                   onhand_qty = onhand.available_quantity
               re_wh = routes.supplier_wh_id.id

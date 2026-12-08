@@ -923,14 +923,14 @@ status = True
 #######
 for update_line in record.order_line:
   if update_line.product_status != 'Blank':
-    so_loc = env['stock.warehouse'].search([('id', '=', update_line.warehouse_id.id)],limit=1)
+    so_loc = env['stock.warehouse'].sudo().search([('id', '=', update_line.warehouse_id.id)],limit=1)
     if so_loc:
       for sup_lines in so_loc.resupply_wh_ids:
-        for routes in update_line.product_template_id.route_ids:
+        for routes in update_line.product_template_id.sudo().route_ids:
           if routes.supplier_wh_id:
             if routes.supplier_wh_id.id == sup_lines.id:
               if routes.supplied_wh_id.id == update_line.warehouse_id.id:
-                onhand = env['stock.quant'].search([('product_tmpl_id', '=', update_line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
+                onhand = env['stock.quant'].sudo().search([('product_tmpl_id', '=', update_line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
                 if onhand:
                   onhand_qty = onhand.available_quantity
               re_wh = routes.supplier_wh_id.id
@@ -1283,7 +1283,7 @@ onhand_qty = 0
 onhand_qty2 = 0
 resupply_count = 0
 
-so_loc = env['stock.warehouse'].search([('id', '=', record.warehouse_id.id)],limit=1)
+so_loc = env['stock.warehouse'].sudo().search([('id', '=', record.warehouse_id.id)],limit=1)
 if so_loc:
   for sup_lines in so_loc.resupply_wh_ids:
     resupply_count += 1
@@ -1295,13 +1295,13 @@ if so_loc:
           onhand_qty += sameitems.product_uom_qty
       else:
        onhand_qty = line.product_uom_qty 
-      for routes in line.product_template_id.route_ids:
+      for routes in line.product_template_id.sudo().route_ids:
         if routes.supplier_wh_id:
           if routes.supplier_wh_id.id == sup_lines.id:
             if routes.supplied_wh_id.id == record.warehouse_id.id:
-              onhand = env['stock.quant'].search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id),('quantity', '>=', onhand_qty)], limit=1)
+              onhand = env['stock.quant'].sudo().search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id),('quantity', '>=', onhand_qty)], limit=1)
               if not onhand:
-                onhand2 = env['stock.quant'].search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
+                onhand2 = env['stock.quant'].sudo().search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
                 if onhand2:
                   onhand_qty2 = onhand2.quantity
                 else: 
