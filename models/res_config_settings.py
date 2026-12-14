@@ -46,3 +46,15 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.last_purchase_price_validity_days",
         readonly=False,
     )
+    advance_payment_journal_id = fields.Many2one(
+        related="company_id.advance_payment_journal_id", readonly=False
+    )
+    repair_advance_payment_journal_id = fields.Many2one(
+        related="company_id.repair_advance_payment_journal_id", readonly=False
+    )
+    advance_outstanding_account_id = fields.Many2one(
+        related="company_id.advance_outstanding_account_id", readonly=False
+    )
+    project_analytic_plan_id = fields.Many2one(
+        related="company_id.project_analytic_plan_id", readonly=False
+    )

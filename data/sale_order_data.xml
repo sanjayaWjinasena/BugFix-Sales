@@ -820,9 +820,9 @@ else:
   seq = ''
   
   # --- FIX: Get required Analytic Plan ---
-  plan = env['account.analytic.plan'].search([('name', '=', 'Projects')], limit=1)
+  plan = record.company_id.project_analytic_plan_id
   if not plan:
-    raise UserError('Required Analytic Plan "Projects" not found!')
+    raise UserError('Quotation %s: no Project Analytic Plan is set for %s, so its analytic account cannot be created. Set it in Settings > Sales > Sales Configurations > Project analytic plan, then press Create Budget again.' % (record.name, record.company_id.name))
   # --- END FIX ---
   
   # --- FIX: Also check for main project plan ---
@@ -923,14 +923,14 @@ status = True
 #######
 for update_line in record.order_line:
   if update_line.product_status != 'Blank':
-    so_loc = env['stock.warehouse'].search([('id', '=', update_line.warehouse_id.id)],limit=1)
+    so_loc = env['stock.warehouse'].sudo().search([('id', '=', update_line.warehouse_id.id)],limit=1)
     if so_loc:
       for sup_lines in so_loc.resupply_wh_ids:
-        for routes in update_line.product_template_id.route_ids:
+        for routes in update_line.product_template_id.sudo().route_ids:
           if routes.supplier_wh_id:
             if routes.supplier_wh_id.id == sup_lines.id:
               if routes.supplied_wh_id.id == update_line.warehouse_id.id:
-                onhand = env['stock.quant'].search([('product_tmpl_id', '=', update_line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
+                onhand = env['stock.quant'].sudo().search([('product_tmpl_id', '=', update_line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
                 if onhand:
                   onhand_qty = onhand.available_quantity
               re_wh = routes.supplier_wh_id.id
@@ -1283,7 +1283,7 @@ onhand_qty = 0
 onhand_qty2 = 0
 resupply_count = 0
 
-so_loc = env['stock.warehouse'].search([('id', '=', record.warehouse_id.id)],limit=1)
+so_loc = env['stock.warehouse'].sudo().search([('id', '=', record.warehouse_id.id)],limit=1)
 if so_loc:
   for sup_lines in so_loc.resupply_wh_ids:
     resupply_count += 1
@@ -1295,13 +1295,13 @@ if so_loc:
           onhand_qty += sameitems.product_uom_qty
       else:
        onhand_qty = line.product_uom_qty 
-      for routes in line.product_template_id.route_ids:
+      for routes in line.product_template_id.sudo().route_ids:
         if routes.supplier_wh_id:
           if routes.supplier_wh_id.id == sup_lines.id:
             if routes.supplied_wh_id.id == record.warehouse_id.id:
-              onhand = env['stock.quant'].search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id),('quantity', '>=', onhand_qty)], limit=1)
+              onhand = env['stock.quant'].sudo().search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id),('quantity', '>=', onhand_qty)], limit=1)
               if not onhand:
-                onhand2 = env['stock.quant'].search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
+                onhand2 = env['stock.quant'].sudo().search([('product_tmpl_id', '=', line.product_template_id.id),('location_id', '=', routes.supplier_wh_id.lot_stock_id.id)], limit=1)
                 if onhand2:
                   onhand_qty2 = onhand2.quantity
                 else: 
@@ -1407,11 +1407,11 @@ if record.id:
 
   if record.quotation_type == 'Repair':
 
-    journal = env['account.journal'].search([('name', '=', 'Advance Payment - Repairs'),('company_id', '=', company.id)], limit=1) 
+    journal = company.repair_advance_payment_journal_id
 
     if not journal:
 
-       raise UserError('The required journal has not been setup. Process terminated.')
+       raise UserError('Order %s: no advance payment journal for repair orders is set for %s, so the advance payment cannot be created. Set it in Settings > Sales > Sales Configurations > Advance payment journals > Repair orders, then try again.' % (record.name, company.name))
 
     
 
@@ -1439,11 +1439,11 @@ if record.id:
 
   else:
 
-    journal = env['account.journal'].search([('name', '=', 'Advance Payment'),('company_id', '=', company.id)], limit=1) 
+    journal = company.advance_payment_journal_id
 
     if not journal:
 
-       raise UserError('The required journal has not been setup. Process terminated.')
+       raise UserError('Order %s: no advance payment journal for sales orders is set for %s, so the advance payment cannot be created. Set it in Settings > Sales > Sales Configurations > Advance payment journals > Sales orders, then press Create Advance Payment again.' % (record.name, company.name))
 
     
 
