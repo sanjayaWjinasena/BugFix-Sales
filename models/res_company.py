@@ -103,6 +103,27 @@ class ResCompany(models.Model):
         "is considered stale.",
     )
 
+    # Records chosen in Settings > Sales instead of found by name (stored, per company).
+    advance_payment_journal_id = fields.Many2one(
+        "account.journal",
+        help="Journal of the advance payments created from sales orders.",
+    )
+    repair_advance_payment_journal_id = fields.Many2one(
+        "account.journal",
+        help="Journal of the advance payments created from repair orders.",
+    )
+    advance_outstanding_account_id = fields.Many2one(
+        "account.account",
+        string="Advance Outstanding Receipts Account",
+        help="Outstanding receipts account of the advance payment journals' manual "
+        "payment method.",
+    )
+    project_analytic_plan_id = fields.Many2one(
+        "account.analytic.plan",
+        help="Analytic plan of the accounts created by Create Budget on project "
+        "orders.",
+    )
+
     def _compute_bugfix_sales_config(self):
         """Read all four values from ir.config_parameter for each company.
 
