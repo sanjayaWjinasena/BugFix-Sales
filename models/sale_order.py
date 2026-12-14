@@ -40,6 +40,9 @@ class SaleOrder(models.Model):
     )
     project_budget = fields.Many2one("crossovered.budget")
     project_group = fields.Many2one("project_groups")
+    # Smart button counts. The budget, requisition and subcontracting counts
+    # are computed in BugFix-Accounting / BugFix-Purchase, which define the
+    # counted models' link fields and load after this module.
     created_from_sales_order_1_crossovered_budget_count = fields.Integer(
         string="Project Budget", store=False
     )
@@ -47,7 +50,9 @@ class SaleOrder(models.Model):
         string="Created From SO count", store=False
     )
     sales_order_account_payment_count = fields.Integer(
-        string="Sales Order count", store=False
+        string="Sales Order count",
+        store=False,
+        compute="_compute_sales_order_account_payment_count",
     )
     subcontracting_so_purchase_order_count = fields.Integer(
         string="Subcontracting SO count", store=False
@@ -466,6 +471,22 @@ class SaleOrder(models.Model):
             record.bank_guarantee_notification = notification
             record.bank_guarantee_validation = validation
 
+    def _compute_sales_order_account_payment_count(self):
+        """Count for the "Payments" smart button."""
+        target = self.env["account.payment"]
+        counts = {}
+        if target.check_access_rights("read", raise_exception=False):
+            counts = {
+                order.id: count
+                for order, count in target._read_group(
+                    [("sales_order", "in", self._origin.ids)],
+                    ["sales_order"],
+                    ["__count"],
+                )
+            }
+        for rec in self:
+            rec.sales_order_account_payment_count = counts.get(rec._origin.id, 0)
+
     @api.depends("order_line.product_id.service_tracking", "order_line.product_type")
     def _compute_service_item_available(self):
         """Port of Clear-DB Studio compute (v-earlier):
@@ -502,12 +523,8 @@ class SaleOrder(models.Model):
     #   - project_budget (m2o crossovered.budget — deprecated)
     #   - many2one_field_KjdJ3 (m2o account.budget.post — deprecated)
     #   - one2many_field_ERCBB (o2m subclass sale.order.line)
-    # - created_from_sales_order_1_crossovered_budget_count (int, depends on
-    # above)
-    # - created_from_so_x_purchase_request_count (int, depends on Purchase
-    # Request Studio)
-    #   - sales_order_account_payment_count (int, depends on above)
-    #   - subcontracting_so_purchase_order_count (int, depends on above)
+    # The four smart button *_count fields are declared with the
+    # Studio-ported fields at the top of this class (see the note there).
     #
     # Booleans (27) --------------------------------------------------------
     # BG gates: non-stored computes, as on Clear-DB (Studio fields with
