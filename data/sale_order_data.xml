@@ -822,7 +822,7 @@ else:
   # --- FIX: Get required Analytic Plan ---
   plan = record.company_id.project_analytic_plan_id
   if not plan:
-    raise UserError('Set the Project Analytic Plan for %s in Settings (Sales > Sales Configurations).' % record.company_id.name)
+    raise UserError('Quotation %s: no Project Analytic Plan is set for %s, so its analytic account cannot be created. Set it in Settings > Sales > Sales Configurations > Project analytic plan, then press Create Budget again.' % (record.name, record.company_id.name))
   # --- END FIX ---
   
   # --- FIX: Also check for main project plan ---
@@ -1411,7 +1411,7 @@ if record.id:
 
     if not journal:
 
-       raise UserError('Set the Repair Advance Payment Journal for %s in Settings (Sales > Sales Configurations). Process terminated.' % company.name)
+       raise UserError('Order %s: no advance payment journal for repair orders is set for %s, so the advance payment cannot be created. Set it in Settings > Sales > Sales Configurations > Advance payment journals > Repair orders, then try again.' % (record.name, company.name))
 
     
 
@@ -1443,7 +1443,7 @@ if record.id:
 
     if not journal:
 
-       raise UserError('Set the Advance Payment Journal for %s in Settings (Sales > Sales Configurations). Process terminated.' % company.name)
+       raise UserError('Order %s: no advance payment journal for sales orders is set for %s, so the advance payment cannot be created. Set it in Settings > Sales > Sales Configurations > Advance payment journals > Sales orders, then press Create Advance Payment again.' % (record.name, company.name))
 
     
 
