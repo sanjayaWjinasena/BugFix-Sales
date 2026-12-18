@@ -14,3 +14,4 @@ from . import sale_order_line
 from . import delivery_terms
 from . import sales_report_type
 from . import minimum_sales_margin
+from . import sale_order_team

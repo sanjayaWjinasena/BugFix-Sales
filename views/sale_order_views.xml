@@ -1102,4 +1102,19 @@
 </data>
       </field>
     </record>
+
+  <!-- Bug sheet Sales row 16: Sales Team read-only for sales-team members (sale_order_team.py) -->
+  <record id="view_order_form_team_locked" model="ir.ui.view">
+    <field name="name">sale.order.form.team.locked</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='team_id']" position="before">
+        <field name="team_locked" invisible="1"/>
+      </xpath>
+      <xpath expr="//field[@name='team_id']" position="attributes">
+        <attribute name="readonly">team_locked</attribute>
+      </xpath>
+    </field>
+  </record>
 </odoo>
