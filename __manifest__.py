@@ -2,7 +2,7 @@
     # upgrade-testing branch: data files below are commented out - this branch installs
     # functions only, no data is seeded.
     "name": "Jinasena : Module : Sales",
-    "version": "17.0.1.0.188",
+    "version": "17.0.1.0.189",
     "summary": "Bug fixes and enhancements for the Sales workflow",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",
     "category": "Sales",
@@ -259,6 +259,7 @@
         "security/ir.model.access.csv",
         "data/product_pricelist_data.xml",
         "data/res_partner_data.xml",
+        "data/res_partner_customer_code_data.xml",
         "data/sale_order_data.xml",
         "data/sale_order_line_data.xml",
         "data/minimum_sales_margin_data.xml",
@@ -283,6 +284,7 @@
         "views/product_pricelist_views.xml",
         "views/purchase_requisition_views.xml",
         "views/res_partner_views.xml",
+        "views/res_partner_customer_code_views.xml",
         "views/minimum_sales_margin_views.xml",
         "views/bugfix_sales_views.xml",
         "views/bugfix_sales_templates.xml",
