@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Bug sheet Sales row 21: customer code, continuing the AX codes (AC + 6 digits).
+         One sequence for all companies (customers are shared). -->
+    <record id="seq_customer_code" model="ir.sequence">
+        <field name="name">Customer Code</field>
+        <field name="code">jin.customer.code</field>
+        <field name="prefix">AC</field>
+        <field name="padding">6</field>
+        <field name="number_increment">1</field>
+        <!-- no_gap: the sequence row is locked while a code is taken -->
+        <field name="implementation">no_gap</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <function model="res.partner" name="_jin_sync_customer_code_sequence"/>
+</odoo>

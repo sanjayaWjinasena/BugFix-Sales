@@ -75,3 +75,68 @@ class ResPartnerGap(models.Model):
     _inherit = "res.partner"
 
     vendor_id__purchase_requisition_count = fields.Integer(string="Vendor count")
+
+
+CUSTOMER_CODE_SEQUENCE = "jin.customer.code"
+
+
+class ResPartnerCustomerCode(models.Model):
+    """Bug sheet Sales row 21 (29/Dec): every new customer gets a unique code from
+    one sequence, continuing the codes migrated from AX (AC + 6 digits), in Odoo's
+    Reference field. Only the main partner (no parent), only when Reference is
+    empty (a vendor's AV code is kept)."""
+
+    _inherit = "res.partner"
+
+    def _jin_assign_customer_code(self):
+        todo = self.filtered(
+            lambda p: p.customer_rank > 0 and not p.ref and not p.parent_id
+        )
+        if not todo:
+            return
+        sequence = self.env["ir.sequence"].sudo()
+        for partner in todo:
+            # the next code is always the last (highest) AC code in use + 1: checked
+            # again for every new customer, so codes given by hand or imported are
+            # never handed out twice (the no-gap sequence row is locked meanwhile)
+            self._jin_sync_customer_code_sequence()
+            code = sequence.next_by_code(CUSTOMER_CODE_SEQUENCE)
+            if code:
+                partner.ref = code
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        partners = super().create(vals_list)
+        partners._jin_assign_customer_code()
+        return partners
+
+    def _increase_rank(self, field, n=1):
+        # A partner becomes a customer (first sale / invoice): give it a code too.
+        res = super()._increase_rank(field, n=n)
+        if field == "customer_rank":
+            self._jin_assign_customer_code()
+        return res
+
+    @api.model
+    def _jin_sync_customer_code_sequence(self):
+        """Set the customer code sequence to the last (highest) AC code in use + 1.
+        It reads the highest code, it does not count records."""
+        sequence = (
+            self.env["ir.sequence"]
+            .sudo()
+            .search([("code", "=", CUSTOMER_CODE_SEQUENCE)], limit=1)
+        )
+        if not sequence:
+            return
+        # lock the sequence row first: a customer created at the same moment waits,
+        # and Odoo retries it with the new last code
+        self.env.cr.execute(
+            "SELECT id FROM ir_sequence WHERE id = %s FOR UPDATE", [sequence.id]
+        )
+        self.env.cr.execute(
+            "SELECT MAX(CAST(SUBSTRING(ref FROM 3) AS INTEGER)) FROM res_partner "
+            "WHERE ref ~ '^AC[0-9]+$'"
+        )
+        highest = self.env.cr.fetchone()[0] or 0
+        if sequence.number_next_actual != highest + 1:
+            sequence.number_next_actual = highest + 1
